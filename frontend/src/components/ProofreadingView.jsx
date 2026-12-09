@@ -21,6 +21,7 @@ import {
 import DiffTextarea from './DiffTextarea'
 import { proofread, cancelRequest, hideWindow } from '../services/api'
 import GOALS from '../config/goals.json'
+import INSTRUCTIONS from '../config/instructions.json'
 
 import styles from '../styles/ProofreadingView.module.css'
 
@@ -65,8 +66,8 @@ export default function ProofreadingView({ onShowSettings, onHideSettings, isVis
 
     const selectedGoal = GOALS.find(g => g.id === selectedGoalId)
     const messages = [
-      { role: 'system', content: selectedGoal.prompt },
-      { role: 'user', content: textToRun },
+      { role: 'system', content: [selectedGoal.prompt, ...INSTRUCTIONS].join(' ') },
+      { role: 'user', content: `<text>\n${textToRun}\n</text>` },
     ]
 
     proofread(messages)
@@ -116,7 +117,6 @@ export default function ProofreadingView({ onShowSettings, onHideSettings, isVis
     setIsFollowingUp(true)
 
     const updatedHistory = [...conversationHistory, { role: 'user', content: followUpText }]
-    setConversationHistory(updatedHistory)
 
     proofread(updatedHistory)
       .then((text) => {
@@ -206,7 +206,7 @@ export default function ProofreadingView({ onShowSettings, onHideSettings, isVis
             placeholder="Follow up..."
             value={followUpText}
             onChange={(e, data) => setFollowUpText(data.value)}
-            onKeyDown={e => e.key === 'Enter' && handleFollowUp()}
+            onKeyDown={e => e.key === 'Enter' && followUpText && handleFollowUp()}
             disabled={isLoading || isFollowingUp}
             className={styles.followUpInput}
           />

@@ -1,6 +1,7 @@
 #include "ProofReaderWindow.hpp"
 
-#include <dwmapi.h>
+#include <CommCtrl.h>
+#include <winrt/base.h>
 #include <saucer/embedded/all.hpp>
 #include <saucer/modules/stable/webview2.hpp>
 
@@ -8,27 +9,34 @@
 #include "utils/Utils.hpp"
 
 LRESULT CALLBACK ProofReaderWindow::subclassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR data) {
-    if (msg == WM_SETTINGCHANGE && lParam != 0) {
-        const wchar_t* setting = reinterpret_cast<const wchar_t*>(lParam);
-        if (wcscmp(setting, L"ImmersiveColorSet") == 0) {
-            Utils::applyDarkTitleBar(hwnd);
+    auto* self = reinterpret_cast<ProofReaderWindow*>(data);
+
+    switch (msg) {
+        case WM_CLOSE: {
+            ShowWindow(hwnd, SW_HIDE);
+            return 0;
         }
-    } else if (msg == WM_SETFOCUS) {
-        auto* self = reinterpret_cast<ProofReaderWindow*>(data);
-        if (self && self->m_webview) {
-            self->m_webview->native().controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+        case WM_DPICHANGED: {
+            LRESULT result = DefSubclassProc(hwnd, msg, wParam, lParam);
+            if (self && self->m_window) {
+                self->m_window->set_size(self->m_logicalSize);
+            }
+            return result;
+        }
+        case WM_SETFOCUS: {
+            if (self && self->m_webview) {
+                self->m_webview->native().controller->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
+            }
+            break;
+        }
+        case WM_SETTINGCHANGE: {
+            if (lParam != 0 && wcscmp(reinterpret_cast<const wchar_t*>(lParam), L"ImmersiveColorSet") == 0) {
+                Utils::applyDarkTitleBar(hwnd);
+            }
         }
     }
 
     return DefSubclassProc(hwnd, msg, wParam, lParam);
-}
-
-std::string ProofReaderWindow::utf16_to_utf8(const std::wstring& wstr) {
-    if (wstr.empty()) return {};
-    int size = WideCharToMultiByte(CP_UTF8, 0, wstr.data(), (int)wstr.size(), nullptr, 0, nullptr, nullptr);
-    std::string result(size, 0);
-    WideCharToMultiByte(CP_UTF8, 0, wstr.data(), (int)wstr.size(), result.data(), size, nullptr, nullptr);
-    return result;
 }
 
 ProofReaderWindow::ProofReaderWindow(saucer::application* app) {
@@ -99,17 +107,12 @@ ProofReaderWindow::ProofReaderWindow(saucer::application* app) {
         m_http.cancel();
     });
 
-    m_window->on<saucer::window::event::close>([this]() {
-        m_window->hide();
-        return saucer::policy::block;
-    });
-
 #ifdef NDEBUG
     m_webview->embed(saucer::embedded::all());
     m_webview->serve("index.html");
 #else
     m_webview->set_url("http://localhost:5173");
-     m_webview->set_dev_tools(true);
+    m_webview->set_dev_tools(true);
 #endif
 }
 
@@ -149,5 +152,5 @@ void ProofReaderWindow::focus() {
 }
 
 void ProofReaderWindow::sendText(const std::wstring& text) {
-    m_webview->execute("if(window.setOriginalText) window.setOriginalText({});", utf16_to_utf8(text));
+    m_webview->execute("if(window.setOriginalText) window.setOriginalText({});", winrt::to_string(text));
 }

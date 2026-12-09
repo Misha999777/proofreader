@@ -2,26 +2,26 @@
   {
     "id": "fixGrammar",
     "title": "Fix Grammar & Spelling",
-    "prompt": "Proofread the following text. Fix grammar and spelling errors. Reply with only the corrected plain-text version:"
+    "prompt": "Proofread the text inside the <text> tags. Fix grammar and spelling errors."
   },
   {
     "id": "professional",
     "title": "Make Professional",
-    "prompt": "Rewrite the following text to sound more professional and formal. Reply with only the rewritten plain-text version:"
+    "prompt": "Rewrite the text inside the <text> tags to sound more professional and formal."
   },
   {
     "id": "friendly",
     "title": "Make Friendly & Casual",
-    "prompt": "Rewrite the following text to be more friendly, approachable, and casual. Reply with only the rewritten plain-text version:"
+    "prompt": "Rewrite the text inside the <text> tags to be more friendly, approachable, and casual."
   },
   {
     "id": "concise",
     "title": "Make Concise",
-    "prompt": "Rewrite the following text to be more concise and to the point. Reply with only the rewritten plain-text version:"
+    "prompt": "Rewrite the text inside the <text> tags to be more concise and to the point."
   },
   {
     "id": "summarize",
     "title": "Summarize",
-    "prompt": "Provide a short summary of the following text:"
+    "prompt": "Provide a short summary of the text inside the <text> tags."
   }
 ]

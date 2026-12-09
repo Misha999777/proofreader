@@ -15,13 +15,10 @@ import { proofread, cancelRequest, loadSettings, saveSettings } from '../service
 
 import styles from '../styles/SettingsView.module.css'
 
-const API_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/'
-const MODEL = 'gemini-3.8-flash'
-
 export default function SettingsView({ onClose, isConfigured }) {
-  const [apiUrl, setApiUrl] = useState(API_URL)
+  const [apiUrl, setApiUrl] = useState('')
   const [apiKey, setApiKey] = useState('')
-  const [model, setModel] = useState(MODEL)
+  const [model, setModel] = useState('')
 
   const [testStatus, setTestStatus] = useState('unknown')
 
@@ -33,9 +30,9 @@ export default function SettingsView({ onClose, isConfigured }) {
 
   useEffect(() => {
     loadSettings().then((stored) => {
-      setApiUrl(stored.apiUrl || API_URL)
+      setApiUrl(stored.apiUrl)
       setApiKey(stored.apiKey)
-      setModel(stored.model || MODEL)
+      setModel(stored.model)
     })
   }, [])
 

@@ -41,6 +41,7 @@ TrayIcon::~TrayIcon() {
 }
 
 LRESULT CALLBACK TrayIcon::windowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    static const UINT WM_TASKBARCREATED = RegisterWindowMessageW(L"TaskbarCreated");
     TrayIcon* pThis = (TrayIcon*)GetWindowLongPtr(hwnd, GWLP_USERDATA);
 
     switch (msg) {
@@ -97,8 +98,13 @@ LRESULT CALLBACK TrayIcon::windowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM
             PostQuitMessage(0); 
             return 0;
         }
-        default:
+        default: {
+            if (msg == WM_TASKBARCREATED && pThis) {
+                Shell_NotifyIconW(NIM_ADD, &pThis->m_nid);
+                return 0;
+            }
             return DefWindowProc(hwnd, msg, wParam, lParam);
+        }
     }
     return 0;
 }
