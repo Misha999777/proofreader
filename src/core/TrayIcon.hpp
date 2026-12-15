@@ -19,6 +19,7 @@ public:
 private:
     static LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
+    void showHotkeyWarning();
     std::wstring getSelectedTextViaUIA();
     std::wstring tryGetSelectedText(IUIAutomation* automation);
     std::wstring extractSelectionFromElement(IUIAutomationElement* element);

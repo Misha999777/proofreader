@@ -88,19 +88,19 @@ export default function ProofreadingView({ onShowSettings, onHideSettings, isVis
     return navigator.clipboard.writeText(proofreadText)
   }, [proofreadText])
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (!isVisible || !e.ctrlKey || !e.altKey || e.code !== 'KeyC' || !proofreadText) {
-        return
-      }
-
-      e.preventDefault()
-      handleCopy().then(hideWindow)
+  const handleCopyShortcut = useCallback((e) => {
+    if (!isVisible || !e.ctrlKey || !e.altKey || e.code !== 'KeyC' || !proofreadText) {
+      return
     }
 
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    e.preventDefault()
+    handleCopy().then(hideWindow)
   }, [isVisible, proofreadText, handleCopy])
+
+  useEffect(() => {
+    window.addEventListener('keydown', handleCopyShortcut)
+    return () => window.removeEventListener('keydown', handleCopyShortcut)
+  }, [handleCopyShortcut])
 
   useEffect(() => {
     window.setOriginalText = (text) => {
@@ -196,6 +196,7 @@ export default function ProofreadingView({ onShowSettings, onHideSettings, isVis
           oldText={sentText}
           newText={proofreadText}
           showDiff={selectedGoalId === 'fixGrammar' && showDiff}
+          onKeyDown={handleCopyShortcut}
           className={styles.textareaRoot}
         />
       </div>

@@ -10,9 +10,8 @@
             "label": "Run packaged",
             "type": "process",
             "command": "powershell.exe",
-            "args": ["-File", "install.ps1"],
-            "dependsOn": ["CMake: build"],
-            "problemMatcher": []
+            "args": ["-File", "install.ps1", "${command:cmake.buildType}"],
+            "dependsOn": ["CMake: build"]
         }
     ]
 }

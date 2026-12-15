@@ -31,13 +31,24 @@ TrayIcon::TrayIcon(Callbacks callbacks) : m_callbacks(std::move(callbacks)) {
     wcscpy_s(m_nid.szTip, L"ProofReader");
     Shell_NotifyIconW(NIM_ADD, &m_nid);
 
-    RegisterHotKey(m_hwnd, HOTKEY_ID, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'P');
+    if (!RegisterHotKey(m_hwnd, HOTKEY_ID, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 'P')) {
+        showHotkeyWarning();
+    }
 }
 
 TrayIcon::~TrayIcon() {
     UnregisterHotKey(m_hwnd, HOTKEY_ID);
     Shell_NotifyIconW(NIM_DELETE, &m_nid);
     DestroyWindow(m_hwnd);
+}
+
+void TrayIcon::showHotkeyWarning() {
+    NOTIFYICONDATAW nid = m_nid;
+    nid.uFlags = NIF_INFO;
+    nid.dwInfoFlags = NIIF_WARNING;
+    wcscpy_s(nid.szInfoTitle, L"Hotkey unavailable");
+    wcscpy_s(nid.szInfo, L"Ctrl+Alt+P is used by another app.");
+    Shell_NotifyIconW(NIM_MODIFY, &nid);
 }
 
 LRESULT CALLBACK TrayIcon::windowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {

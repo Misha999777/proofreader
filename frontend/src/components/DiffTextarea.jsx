@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 
 import { Textarea, FluentProvider, RendererProvider, mergeClasses, createDOMRenderer } from '@fluentui/react-components'
@@ -9,20 +9,28 @@ import useSystemTheme from '../hooks/useSystemTheme'
 import styles from '../styles/DiffTextarea.module.css'
 import frameStyles from '../styles/DiffTextarea.module.css?inline'
 
-export default function DiffTextarea({ oldText, newText, showDiff, className }) {
+export default function DiffTextarea({ oldText, newText, showDiff, onKeyDown, className }) {
   const theme = useSystemTheme()
   const [frame, setFrame] = useState(null)
+  const onKeyDownRef = useRef(onKeyDown)
+
+  useEffect(() => {
+    onKeyDownRef.current = onKeyDown
+  }, [onKeyDown])
 
   const attachFrame = useCallback((node) => {
     const doc = node.contentDocument
     const view = doc.defaultView
 
     const onBlur = () => view.getSelection().removeAllRanges()
+    const handleKeyDown = (e) => onKeyDownRef.current?.(e)
 
     view.addEventListener('blur', onBlur)
+    view.addEventListener('keydown', handleKeyDown)
     setFrame({ doc, renderer: createDOMRenderer(doc) })
     return () => {
       view.removeEventListener('blur', onBlur)
+      view.removeEventListener('keydown', handleKeyDown)
       setFrame(null)
     }
   }, [])

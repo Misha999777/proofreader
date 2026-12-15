@@ -24,7 +24,7 @@ export default function SettingsView({ onClose, isConfigured }) {
 
   useEffect(() => {
     if (window.saucer) {
-      saucer.call('resize', [500, 470])
+      saucer.call('resize', [500, 450])
     }
   }, [])
 
@@ -79,7 +79,7 @@ export default function SettingsView({ onClose, isConfigured }) {
           <Title3>Configuration</Title3>
         </div>
         <Text size={200} className={styles.subtext}>
-          ProofReader works with any Model Provider that supports an OpenAI-compatible API (e.g., OpenAI, Gemini, Ollama).
+          ProofReader works with any Model Provider that supports an OpenAI-compatible API.
         </Text>
       </div>
 
