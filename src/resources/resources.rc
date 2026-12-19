@@ -1,3 +1,0 @@
-#include "resource.hpp"
-
-IDI_APP_ICON ICON "app_icon.ico"
